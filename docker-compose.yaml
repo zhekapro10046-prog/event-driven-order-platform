@@ -1,0 +1,72 @@
+services:
+
+  auth_db:
+    image: postgres:16-alpine
+    container_name: auth-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:?Set POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+      POSTGRES_DB: auth_db
+    ports: 
+      - "5431:5432"
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+
+  order_db:
+    image: postgres:16-alpine
+    container_name: order-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:?Set POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+      POSTGRES_DB: order_db
+    ports: 
+      - "5432:5432"
+    volumes:
+      - order_db_data:/var/lib/postgresql/data
+  
+  inventory_db:
+    image: postgres:16-alpine
+    container_name: inventory-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:?Set POSTGRES_USER}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+      POSTGRES_DB: inventory_db
+    ports: 
+      - "5433:5432"
+    volumes:
+      - inventory_db_data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:management-alpine
+    container_name: fintech_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  redis:
+    image: redis:alpine
+    container_name: fintech_redis
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: minio/minio
+    container_name: fintech_minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ROOT_USER:?Set MINIO_ROOT_USER}"
+      MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD}"
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+volumes:
+  auth_db_data:
+  order_db_data:
+  inventory_db_data:
+  minio_data:
